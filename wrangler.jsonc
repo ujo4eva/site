@@ -1,19 +1,28 @@
 // Cloudflare Worker that serves the static Astro build from ./dist.
-// No Worker script: requests are answered straight from the assets.
+// worker.js sends the www host to the apex and otherwise serves the assets.
 // Docs: https://developers.cloudflare.com/workers/static-assets/
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "site",
   "compatibility_date": "2026-11-01",
+  "main": "./worker.js",
   "assets": {
     "directory": "./dist",
+    "binding": "ASSETS",
+    // worker.js calls env.ASSETS.fetch(), so it has to run before the asset
+    // router serves a matching file — otherwise www would be served, not
+    // redirected.
+    "run_worker_first": true,
     // Astro builds pages as /mixes/index.html, served at /mixes/.
     "html_handling": "auto-trailing-slash",
     // Unknown paths get dist/404.html with a 404 status.
     "not_found_handling": "404-page"
   },
-  // Wrangler creates the DNS record and certificate for this on deploy.
-  "routes": [{ "pattern": "ujo4eva.fyi", "custom_domain": true }],
+  // Wrangler creates the DNS record and certificate for these on deploy.
+  "routes": [
+    { "pattern": "ujo4eva.fyi", "custom_domain": true },
+    { "pattern": "www.ujo4eva.fyi", "custom_domain": true }
+  ],
   // The site lives on the custom domain only.
   "workers_dev": false,
   "preview_urls": false
