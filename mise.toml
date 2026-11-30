@@ -1,0 +1,24 @@
+# Toolchain for this repo. `.node-version` is kept as the shared fallback that
+# fnm and CI read; where mise is active, this file wins.
+#
+# mise is not required to work on the site — it just pins the versions that
+# package.json declares (engines.node, packageManager).
+[tools]
+node = "22"
+pnpm = "11.6.0"
+
+[tasks.dev]
+description = "Start the Astro dev server in the background"
+run = "pnpm exec astro dev --background"
+
+[tasks.stop]
+description = "Stop the background dev server"
+run = "pnpm exec astro dev stop"
+
+[tasks.status]
+description = "Show background dev server status"
+run = "pnpm exec astro dev status"
+
+[tasks.deploy]
+description = "Build and deploy the site to Cloudflare"
+run = "pnpm build && pnpm exec wrangler deploy"
