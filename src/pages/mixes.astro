@@ -75,16 +75,21 @@ function widgetUrl(embedUrl: string, visual: boolean): string {
               <span class="i-eq text-accent"><Eq /></span>
             </span>
 
-            <span class="min-w-0">
-              <span class="block truncate font-medium text-zinc-100">{mix.data.title}</span>
-              <span class="block truncate text-sm text-zinc-500">
-                {mix.data.artist}
-                {mix.data.genre && <span class="text-zinc-600"> · {mix.data.genre}</span>}
-              </span>
-            </span>
+            <span class="min-w-0 truncate font-medium text-zinc-100">{mix.data.title}</span>
 
-            <span class="time font-mono text-sm text-zinc-600 tabular-nums" aria-live="off">–:––</span>
+            <span class="time min-w-[6rem] text-right font-mono text-sm text-zinc-600 tabular-nums" aria-live="off">–:––</span>
           </button>
+
+          <p class="mt-0.5 truncate pl-14 text-sm text-zinc-500">
+            {mix.data.artist}
+            {mix.data.genre && <span class="text-zinc-600"> · {mix.data.genre}</span>}
+          </p>
+          <time
+            datetime={mix.data.date.toISOString()}
+            class="mt-0.5 block pl-14 font-mono text-xs text-zinc-600"
+          >
+            Uploaded {mix.data.date.toISOString().slice(0, 10)}
+          </time>
 
           {
             mix.data.description && (
