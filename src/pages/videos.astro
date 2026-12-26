@@ -20,7 +20,7 @@ const sorted = videos.sort(
 <Layout title="Videos — ujo4eva" description="Videos edited and graded by Osadebamwen Uwadiae.">
   <PageHeader title="videos" blurb="stuff i've cut and graded." />
 
-  {sorted.length === 0 && <p class="text-zinc-500">No videos yet. Check back soon.</p>}
+  {sorted.length === 0 && <p class="text-zinc-400">No videos yet. Check back soon.</p>}
 
   <ol class="grid gap-12">
     {
@@ -42,10 +42,10 @@ const sorted = videos.sort(
               )}
               <div class="flex items-baseline justify-between gap-4">
                 <h2 class="font-medium text-zinc-100">{video.data.title}</h2>
-                <span class="shrink-0 font-mono text-xs text-zinc-600">{video.data.role}</span>
+                <span class="shrink-0 font-mono text-xs text-zinc-400/80">{video.data.role}</span>
               </div>
               {video.data.description && (
-                <p class="mt-1 text-sm leading-relaxed text-zinc-500">{video.data.description}</p>
+                <p class="mt-1 text-sm leading-relaxed text-zinc-400">{video.data.description}</p>
               )}
             </a>
           </li>
