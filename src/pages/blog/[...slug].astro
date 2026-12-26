@@ -14,7 +14,12 @@ const { post } = Astro.props;
 const { Content } = await render(post);
 ---
 
-<Layout title={`${post.data.title} — ujo4eva`} description={post.data.description}>
+<Layout
+  title={`${post.data.title} — ujo4eva`}
+  description={post.data.description}
+  ogType="article"
+  publishedTime={post.data.date.toISOString()}
+>
   <article>
     <header class="mb-12">
       <time

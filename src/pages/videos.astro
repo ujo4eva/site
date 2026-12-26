@@ -17,7 +17,7 @@ const sorted = videos.sort(
 );
 ---
 
-<Layout title="Videos — ujo4eva" description="Videos edited and graded by Osadebamwen Uwadiae.">
+<Layout title="Videos — ujo4eva" description="Videos edited and graded by Osadebamwen Uwadiae." noindex={sorted.length === 0}>
   <PageHeader title="videos" blurb="stuff i've cut and graded." />
 
   {sorted.length === 0 && <p class="text-zinc-400">No videos yet. Check back soon.</p>}

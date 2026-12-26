@@ -9,7 +9,7 @@ const sorted = posts.sort(
 );
 ---
 
-<Layout title="Writing — ujo4eva" description="Writing from Osadebamwen Uwadiae.">
+<Layout title="Writing — ujo4eva" description="Writing from Osadebamwen Uwadiae." noindex={sorted.length === 0}>
   <PageHeader title="writing" blurb="notes, occasionally." />
 
   {sorted.length === 0 && <p class="text-zinc-400">No posts yet. Check back soon.</p>}
