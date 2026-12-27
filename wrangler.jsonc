@@ -4,6 +4,8 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "site",
+  // Required by Workers Builds PR previews (`wrangler preview`).
+  "previews": {},
   "compatibility_date": "2026-11-20",
   "main": "./worker.js",
   "assets": {
