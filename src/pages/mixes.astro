@@ -40,7 +40,7 @@ function widgetUrl(embedUrl: string, visual: boolean): string {
 
 <Layout title="Mixes — ujo4eva" description="Music mixes by Osadebamwen Uwadiae — the play button is the story.">
   <Fragment slot="head">
-    <script is:inline id="sc-api" src="https://w.soundcloud.com/player/api.js" defer></script>
+    <script is:inline id="sc-api" src="https://w.soundcloud.com/player/api.js" defer onerror="this.dataset.failed='1'"></script>
   </Fragment>
 
   <PageHeader title="mixes" blurb="songs i've mixed. press play." />
@@ -133,9 +133,8 @@ function widgetUrl(embedUrl: string, visual: boolean): string {
       ))
     }
   </ol>
-</Layout>
 
-<script>
+  <script>
   // Minimal types for the bits of the SoundCloud Widget API used here.
   // Reference: https://developers.soundcloud.com/docs/api/html5-widget
   interface Widget {
@@ -397,6 +396,9 @@ function widgetUrl(embedUrl: string, visual: boolean): string {
   const sc = (window as unknown as { SC?: SCApi }).SC;
   if (sc) {
     init(sc);
+  } else if (api?.dataset.failed === '1') {
+    clearTimeout(apiTimeout);
+    markAllUnavailable();
   } else if (api) {
     api.addEventListener(
       'load',
@@ -420,6 +422,7 @@ function widgetUrl(embedUrl: string, visual: boolean): string {
     markAllUnavailable();
   }
 </script>
+</Layout>
 
 <style>
   /* Number cell: show exactly one of index / play / pause / loading / eq. */
