@@ -18,14 +18,14 @@ export async function GET(context) {
       .map((mix) => ({
         title: `${mix.data.order}. ${mix.data.title}`,
         pubDate: mix.data.date,
-        description: mix.data.description ?? `Mix by ${mix.data.artist}`,
+        description: mix.data.description ?? `${mix.data.artist} — mixed by Osadebamwen Uwadiae`,
         link: `/mixes/#mix-${mix.id}`,
       })),
   ].sort((a, b) => b.pubDate.valueOf() - a.pubDate.valueOf());
 
   return rss({
     title: 'ujo4eva',
-    description: 'Mixes, projects and writing from Osadebamwen Uwadiae.',
+    description: 'Mixes and writing from Osadebamwen Uwadiae.',
     site: context.site,
     // Hash links on mix items must not pick up a trailing slash
     // after the fragment (`#mix-1/` would miss id="mix-1").

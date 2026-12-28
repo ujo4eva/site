@@ -39,9 +39,15 @@ function widgetUrl(embedUrl: string, visual: boolean): string {
 ---
 
 <Layout title="Mixes — ujo4eva" description="Music mixes by Osadebamwen Uwadiae — the play button is the story.">
+  <Fragment slot="head">
+    <script is:inline id="sc-api" src="https://w.soundcloud.com/player/api.js" defer onerror="this.dataset.failed='1'"></script>
+  </Fragment>
+
   <PageHeader title="mixes" blurb="songs i've mixed. press play." />
 
-  {sorted.length === 0 && <p class="text-zinc-500">No mixes yet. Check back soon.</p>}
+  {sorted.length === 0 && <p class="text-zinc-400">No mixes yet. Check back soon.</p>}
+
+  <p id="sc-status" role="status" class="mb-6 hidden font-mono text-xs text-zinc-400"></p>
 
   <ol class="border-t border-zinc-900">
     {
@@ -59,7 +65,7 @@ function widgetUrl(embedUrl: string, visual: boolean): string {
             class="toggle grid w-full cursor-pointer grid-cols-[2.5rem_1fr_auto] items-baseline gap-x-4 text-left"
             aria-label={`Play ${mix.data.title}`}
           >
-            <span class="cell relative font-mono text-sm text-zinc-600">
+            <span class="cell relative font-mono text-sm text-zinc-400/80" aria-hidden="true">
               <span class="idx">{String(mix.data.order).padStart(2, '0')}</span>
               <span class="i-play text-accent">
                 <svg viewBox="0 0 10 10" class="inline size-2.5" fill="currentColor" aria-hidden="true">
@@ -77,27 +83,27 @@ function widgetUrl(embedUrl: string, visual: boolean): string {
 
             <span class="min-w-0 truncate font-medium text-zinc-100">{mix.data.title}</span>
 
-            <span class="time min-w-[6rem] text-right font-mono text-sm text-zinc-600 tabular-nums" aria-live="off">–:––</span>
+            <span class="time min-w-[6rem] text-right font-mono text-sm text-zinc-400/80 tabular-nums" aria-live="off">–:––</span>
           </button>
 
-          <p class="mt-0.5 truncate pl-14 text-sm text-zinc-500">
+          <p class="mt-0.5 truncate pl-14 text-sm text-zinc-400">
             {mix.data.artist}
-            {mix.data.genre && <span class="text-zinc-600"> · {mix.data.genre}</span>}
+            {mix.data.genre && <span class="text-zinc-400/80"> · {mix.data.genre}</span>}
           </p>
           <time
             datetime={mix.data.date.toISOString()}
-            class="mt-0.5 block pl-14 font-mono text-xs text-zinc-600"
+            class="mt-0.5 block pl-14 font-mono text-xs text-zinc-400/80"
           >
-            Uploaded {mix.data.date.toISOString().slice(0, 10)}
+            {mix.data.date.toISOString().slice(0, 10)}
           </time>
 
           {
             mix.data.description && (
-              <p class="mt-2 pl-14 text-sm leading-relaxed text-zinc-500">{mix.data.description}</p>
+              <p class="mt-2 pl-14 text-sm leading-relaxed text-zinc-400">{mix.data.description}</p>
             )
           }
 
-          <div class="seek-wrap mt-3 pl-14">
+          <div class="seek-wrap mt-2 pl-14">
             <input
               class="seek w-full"
               type="range"
@@ -106,6 +112,7 @@ function widgetUrl(embedUrl: string, visual: boolean): string {
               step="1"
               value="0"
               aria-label={`Seek ${mix.data.title}`}
+              aria-valuetext="0:00"
               disabled
             />
           </div>
@@ -126,11 +133,8 @@ function widgetUrl(embedUrl: string, visual: boolean): string {
       ))
     }
   </ol>
-</Layout>
 
-<script is:inline id="sc-api" src="https://w.soundcloud.com/player/api.js"></script>
-
-<script>
+  <script>
   // Minimal types for the bits of the SoundCloud Widget API used here.
   // Reference: https://developers.soundcloud.com/docs/api/html5-widget
   interface Widget {
@@ -170,10 +174,23 @@ function widgetUrl(embedUrl: string, visual: boolean): string {
     return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
   }
 
+  function setStatus(message: string) {
+    const status = document.getElementById('sc-status');
+    if (!status) return;
+    status.textContent = message;
+    status.classList.toggle('hidden', !message);
+  }
+
   function setState(p: Player, state: State) {
     p.row.dataset.state = state;
-    const verb = state === 'playing' ? 'Pause' : 'Play';
-    p.toggle.setAttribute('aria-label', `${verb} ${p.title}`);
+    if (state === 'error') {
+      p.toggle.disabled = true;
+      p.toggle.setAttribute('aria-label', `${p.title} unavailable`);
+    } else {
+      p.toggle.disabled = false;
+      const verb = state === 'playing' ? 'Pause' : 'Play';
+      p.toggle.setAttribute('aria-label', `${verb} ${p.title}`);
+    }
     p.seek.disabled = !p.ready || state === 'idle' || state === 'error';
     renderTime(p);
   }
@@ -190,6 +207,10 @@ function widgetUrl(embedUrl: string, visual: boolean): string {
     const rel = p.duration ? p.position / p.duration : 0;
     p.seek.value = String(Math.round(rel * 1000));
     p.seek.style.setProperty('--p', `${rel * 100}%`);
+    p.seek.setAttribute(
+      'aria-valuetext',
+      p.duration ? `${fmt(p.position)} of ${fmt(p.duration)}` : '0:00',
+    );
   }
 
   function rewind(p: Player) {
@@ -198,7 +219,30 @@ function widgetUrl(embedUrl: string, visual: boolean): string {
     renderSeek(p);
   }
 
+  function markAllUnavailable() {
+    for (const row of document.querySelectorAll<HTMLElement>('[data-mix]')) {
+      row.dataset.state = 'error';
+      const title = row.dataset.title ?? 'Track';
+      const toggle = row.querySelector<HTMLButtonElement>('.toggle');
+      const time = row.querySelector<HTMLElement>('.time');
+      const seek = row.querySelector<HTMLInputElement>('.seek');
+      if (toggle) {
+        toggle.disabled = true;
+        toggle.setAttribute('aria-label', `${title} unavailable`);
+      }
+      if (time) time.textContent = 'n/a';
+      if (seek) seek.disabled = true;
+    }
+    setStatus('Audio player unavailable — SoundCloud may be blocked by your browser or network.');
+  }
+
+  let initialized = false;
+
   function init(SC: SCApi) {
+    if (initialized) return;
+    initialized = true;
+    clearTimeout(apiTimeout);
+
     const players: Player[] = [];
     const { Events } = SC.Widget;
 
@@ -271,6 +315,7 @@ function widgetUrl(embedUrl: string, visual: boolean): string {
         p.widget.getDuration((ms) => {
           p.ready = true;
           p.duration = ms;
+          renderSeek(p);
           if (p.playWhenReady) {
             p.playWhenReady = false;
             p.widget.play();
@@ -329,6 +374,10 @@ function widgetUrl(embedUrl: string, visual: boolean): string {
         p.seeking = true;
         p.position = (Number(p.seek.value) / 1000) * p.duration;
         p.seek.style.setProperty('--p', `${Number(p.seek.value) / 10}%`);
+        p.seek.setAttribute(
+          'aria-valuetext',
+          p.duration ? `${fmt(p.position)} of ${fmt(p.duration)}` : '0:00',
+        );
         renderTime(p);
       });
 
@@ -339,11 +388,41 @@ function widgetUrl(embedUrl: string, visual: boolean): string {
     }
   }
 
+  const apiTimeout = window.setTimeout(() => {
+    if (!initialized) markAllUnavailable();
+  }, READY_TIMEOUT_MS);
+
   const api = document.getElementById('sc-api') as HTMLScriptElement | null;
   const sc = (window as unknown as { SC?: SCApi }).SC;
-  if (sc) init(sc);
-  else api?.addEventListener('load', () => init((window as unknown as { SC: SCApi }).SC), { once: true });
+  if (sc) {
+    init(sc);
+  } else if (api?.dataset.failed === '1') {
+    clearTimeout(apiTimeout);
+    markAllUnavailable();
+  } else if (api) {
+    api.addEventListener(
+      'load',
+      () => {
+        const loaded = (window as unknown as { SC?: SCApi }).SC;
+        if (loaded) init(loaded);
+        else markAllUnavailable();
+      },
+      { once: true },
+    );
+    api.addEventListener(
+      'error',
+      () => {
+        clearTimeout(apiTimeout);
+        markAllUnavailable();
+      },
+      { once: true },
+    );
+  } else {
+    clearTimeout(apiTimeout);
+    markAllUnavailable();
+  }
 </script>
+</Layout>
 
 <style>
   /* Number cell: show exactly one of index / play / pause / loading / eq. */
@@ -366,6 +445,16 @@ function widgetUrl(embedUrl: string, visual: boolean): string {
     display: inline;
   }
 
+  /* On touch devices without hover, show the play icon directly for idle tracks. */
+  @media (hover: none) {
+    [data-state='idle'] .idx {
+      display: none;
+    }
+    [data-state='idle'] .i-play {
+      display: inline;
+    }
+  }
+
   [data-state='playing'] .toggle:is(:hover, :focus-visible) .i-eq {
     display: none;
   }
@@ -385,6 +474,12 @@ function widgetUrl(embedUrl: string, visual: boolean): string {
   @keyframes pulse {
     50% {
       opacity: 0.3;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .i-load {
+      animation: none;
     }
   }
 
@@ -417,7 +512,7 @@ function widgetUrl(embedUrl: string, visual: boolean): string {
   .seek {
     --p: 0%;
     appearance: none;
-    height: 12px;
+    height: 36px;
     background: transparent;
     cursor: pointer;
   }
@@ -431,17 +526,17 @@ function widgetUrl(embedUrl: string, visual: boolean): string {
   }
   .seek::-webkit-slider-thumb {
     appearance: none;
-    width: 10px;
-    height: 10px;
-    margin-top: -4px;
+    width: 14px;
+    height: 14px;
+    margin-top: -6px;
     border-radius: 9999px;
     background: var(--color-accent);
     opacity: 0;
     transition: opacity 0.15s;
   }
   .seek::-moz-range-thumb {
-    width: 10px;
-    height: 10px;
+    width: 14px;
+    height: 14px;
     border: 0;
     border-radius: 9999px;
     background: var(--color-accent);
@@ -454,7 +549,17 @@ function widgetUrl(embedUrl: string, visual: boolean): string {
   .seek:is(:hover, :focus-visible)::-moz-range-thumb {
     opacity: 1;
   }
+  @media (hover: none) {
+    .seek::-webkit-slider-thumb {
+      opacity: 1;
+    }
+    .seek::-moz-range-thumb {
+      opacity: 1;
+    }
+  }
   .seek:focus-visible {
-    outline: none;
+    outline: 1px solid var(--color-accent);
+    outline-offset: 2px;
+    border-radius: 2px;
   }
 </style>
