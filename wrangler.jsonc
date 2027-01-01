@@ -6,7 +6,7 @@
   "name": "site",
   // Required by Workers Builds PR previews (`wrangler preview`).
   "previews": {},
-  "compatibility_date": "2026-11-20",
+  "compatibility_date": "2026-12-17",
   "main": "./worker.js",
   "assets": {
     "directory": "./dist",
