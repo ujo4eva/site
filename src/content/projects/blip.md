@@ -1,7 +1,8 @@
 ---
 title: "blip"
-date: 2026-10-14
-description: "A native Signal client for Linux, macOS and Windows, with no browser engine. It links to your phone as a companion device, like Signal Desktop does, and already handles live messaging, history and read receipts."
+date: 2026-12-28
+repo: "https://github.com/ujo4eva/blip"
+description: "A native Signal desktop client with no browser engine, developed on Linux with experimental macOS and Windows support. Links to your phone as a companion device and handles live messaging, history, delivery and read receipts, photo and file attachments, reactions, and groups."
 tags: [Rust, egui]
 featured: true
 ---

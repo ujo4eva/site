@@ -1,5 +1,14 @@
 [
   {
+    "id": "flux",
+    "repo": "bjarneo/flux",
+    "summary": "Herdr app agent discovery in fluxd, connecting to herdr-core's socket so agents running in the app appear alongside herdr server sessions.",
+    "date": "2026-12-15",
+    "prs": [
+      { "title": "Show the agents of the herdr app", "url": "https://github.com/bjarneo/flux/pull/169" }
+    ]
+  },
+  {
     "id": "omafeed",
     "repo": "pch/omafeed",
     "summary": "Miniflux sync for the Omarchy RSS reader: an API client, mirroring an account, connecting and editing feeds from the window, OPML import while connected, and fetching full articles.",
@@ -29,6 +38,33 @@
     "date": "2026-10-18",
     "prs": [
       { "title": "hwdb: stop lid cycles toggling airplane mode on HP Pavilion Gaming 15-dk0xxx", "url": "https://github.com/systemd/systemd/pull/44266" }
+    ]
+  },
+  {
+    "id": "designcraft",
+    "repo": "storytold/designcraft",
+    "summary": "Arch Linux (.pkg.tar.zst) packaging in the Linux release script alongside .deb and .rpm builds.",
+    "date": "2026-10-15",
+    "prs": [
+      { "title": "Linux: build an Arch package (.pkg.tar.zst)", "url": "https://github.com/storytold/designcraft/pull/903" }
+    ]
+  },
+  {
+    "id": "controller-launcher",
+    "repo": "perfektnacht/controller-launcher",
+    "summary": "Added Omakade as an opt-in launcher entry with its own mark in the controller wheel.",
+    "date": "2026-09-07",
+    "prs": [
+      { "title": "Ship Omakade, switched off, with its own mark", "url": "https://github.com/perfektnacht/controller-launcher/pull/1" }
+    ]
+  },
+  {
+    "id": "omarchy-workspace-layout",
+    "repo": "bjarneo/omarchy-workspace-layout",
+    "summary": "Synced Hyprland's Super+L workspace layout changes back into the bar plugin so the bar matches what Hyprland is tiling.",
+    "date": "2026-09-06",
+    "prs": [
+      { "title": "Follow Super+L, so the bar matches what Hyprland is tiling", "url": "https://github.com/bjarneo/omarchy-workspace-layout/pull/3" }
     ]
   }
 ]
